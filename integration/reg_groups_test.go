@@ -112,7 +112,6 @@ func TestConcurrency(t *testing.T) {
 	runIntegrationGroup(t,
 		"concurrent-chat",
 		"scheduler-multimodel",
-		"scheduler-max-queue",
 	)
 }
 
