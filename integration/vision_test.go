@@ -71,18 +71,9 @@ func runVisionMultiTurn(t *testing.T, models []string) {
 	skipUnderMinVRAM(t, 16)
 	skipIfNoVisionOverride(t)
 
-	// Models that fail on multi-turn detail questions (e.g. misidentifying objects).
-	skipModels := map[string]string{
-		"gemma3":          "misidentifies briefcase as smartphone on turn 3",
-		"llama3.2-vision": "miscounts animals (says 3 instead of 4) on turn 2",
-	}
-
 	for _, model := range testModels(models) {
 		t.Run(model, func(t *testing.T) {
 			skipKnownIntegrationFlake(t, "vision-multiturn", model)
-			if reason, ok := skipModels[model]; ok && testModel == "" {
-				t.Skipf("skipping: %s", reason)
-			}
 			ctx, cancel := context.WithTimeout(context.Background(), 5*time.Minute)
 			defer cancel()
 			client, _, cleanup := InitServerConnection(ctx, t)
@@ -141,16 +132,9 @@ func runVisionObjectCounting(t *testing.T, models []string) {
 	skipUnderMinVRAM(t, 16)
 	skipIfNoVisionOverride(t)
 
-	skipModels := map[string]string{
-		"llama3.2-vision": "consistently miscounts (says 3 instead of 4)",
-	}
-
 	for _, model := range testModels(models) {
 		t.Run(model, func(t *testing.T) {
 			skipKnownIntegrationFlake(t, "vision-count", model)
-			if reason, ok := skipModels[model]; ok && testModel == "" {
-				t.Skipf("skipping: %s", reason)
-			}
 			ctx, cancel := context.WithTimeout(context.Background(), 3*time.Minute)
 			defer cancel()
 			client, _, cleanup := InitServerConnection(ctx, t)
@@ -183,17 +167,9 @@ func runVisionSceneUnderstanding(t *testing.T, models []string) {
 	skipUnderMinVRAM(t, 16)
 	skipIfNoVisionOverride(t)
 
-	// Models known to be too small or not capable enough for cultural reference detection.
-	skipModels := map[string]string{
-		"llama3.2-vision": "3B model lacks cultural reference knowledge",
-		"minicpm-v":       "too small for cultural reference detection",
-	}
-
 	for _, model := range testModels(models) {
 		t.Run(model, func(t *testing.T) {
-			if reason, ok := skipModels[model]; ok && testModel == "" {
-				t.Skipf("skipping: %s", reason)
-			}
+			skipKnownIntegrationFlake(t, "vision-scene", model)
 			ctx, cancel := context.WithTimeout(context.Background(), 3*time.Minute)
 			defer cancel()
 			client, _, cleanup := InitServerConnection(ctx, t)
@@ -303,16 +279,9 @@ func runVisionMultiImage(t *testing.T, models []string) {
 	skipUnderMinVRAM(t, 16)
 	skipIfNoVisionOverride(t)
 
-	// Multi-image support varies across models.
-	skipModels := map[string]string{
-		"llama3.2-vision": "does not support multi-image input",
-	}
-
 	for _, model := range testModels(models) {
 		t.Run(model, func(t *testing.T) {
-			if reason, ok := skipModels[model]; ok && testModel == "" {
-				t.Skipf("skipping: %s", reason)
-			}
+			skipKnownIntegrationFlake(t, "vision-multi-image", model)
 			ctx, cancel := context.WithTimeout(context.Background(), 5*time.Minute)
 			defer cancel()
 			client, _, cleanup := InitServerConnection(ctx, t)

@@ -1,4 +1,4 @@
-//go:build integration && release
+//go:build integration && create
 
 package integration
 
@@ -129,7 +129,6 @@ func runQuantization(t *testing.T) {
 				}
 
 				t.Logf("passed")
-
 			})
 		}
 	}
